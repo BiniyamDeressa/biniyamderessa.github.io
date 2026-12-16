@@ -143,3 +143,4 @@ body{font-size:10pt}.intro{padding:0 0 11pt}.intro .label{font:600 25pt var(--se
  .role b{display:block;height:0;overflow:hidden}
  .profiles{gap:0 14px}.profiles a{font-size:12px}
 }
+@media screen{.about img{display:block;width:220px;height:auto;aspect-ratio:11/13;object-position:center}} @media(max-width:709px){.about img{width:168px;margin-bottom:24px}}

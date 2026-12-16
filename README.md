@@ -32,7 +32,7 @@ Use Node.js 24 LTS and npm. Run `npm ci`, then `npm run dev` and open the addres
 
 ## Profiles and testing
 
-Add a professional headshot you own at public/portrait.jpg to show it beside the homepage biography. A portrait crop of 11 by 13 works best. The Google Scholar link runs a search for the author and coauthor. Once a personal profile is confirmed, replace the search URL and update the search labels on Home, Publications and Contact.
+Replace src/portrait.png to update the homepage portrait. Astro generates a WebP version for the site. The Google Scholar link runs a search for the author and coauthor. Once a personal profile is confirmed, replace the search URL and update the search labels on Home, Publications and Contact.
 
 The site uses a production build for automated tests. Run `npm test` after building. The browser suite checks navigation, keyboard behavior, theme persistence and filters at five widths and runs axe on all seven pages in both themes at desktop and mobile widths. GitHub Actions installs Chromium and runs these checks before deploying. Automated checks cover only a subset of accessibility requirements.
 
@@ -44,4 +44,5 @@ The site uses a production build for automated tests. Run `npm test` after build
 [ORCID](https://orcid.org/0000-0002-9612-8695) · [Waterloo dissertation](https://hdl.handle.net/10012/23667) · [Waterloo contact notice](https://uwaterloo.ca/electrical-computer-engineering/events/phd-defence-notice-towards-trustworthy-federated-learning) · [zkExp](https://doi.org/10.62056/ahsg893y6) · [zkMaP](https://doi.org/10.62056/angy11fgx) · [TrustBandit](https://doi.org/10.1109/INFOCOMWKSHPS61880.2024.10620802).
 
 The summaries are original descriptions of public work. No confidential results, private files, analytics or credentials are needed.
+
 
