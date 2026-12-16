@@ -89,3 +89,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--soft);padding:1
 }
 @media(max-width:390px){.hero .btn{font-size:13px;padding:9px 12px}.hero h1{font-size:9vw}.profiles a{font-size:12px}}
 @media print{header,footer,.btn,.skip{display:none}body{--bg:white;--ink:black;--text:#333;--teal:#17454c;font-size:11pt}.wrap{width:100%}.intro,.split{padding:12pt 0}.intro h1{font-size:28pt;margin:8pt 0}.intro>p{font-size:11pt;margin:0}.split h2,.split h3{font-size:16pt;margin:0}.citation{break-inside:avoid}.split{display:block}.split h2{margin-bottom:8pt}p{margin:5pt 0;max-width:none}}
+
+.paper[hidden]{display:none}
+@media(min-width:821px){.hero h1{font-size:min(4.95vw,64px)}}
+@media(max-width:820px){.hero h1{font-size:min(8.35vw,60px)}}
