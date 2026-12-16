@@ -1,20 +1,31 @@
 import {chromium} from 'playwright-core';
 import assert from 'node:assert/strict';
 import {preview} from 'astro';
-import {nav} from '../src/data.js';
-const server=await preview({server:{host:'127.0.0.1',port:4398}});
+import {nav,papers} from '../src/data.js';
+const server=await preview({server:{host:'127.0.0.1',port:4401}});
 let browser;
 try{
-browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||'msedge',headless:true});
+browser=await chromium.launch({channel:process.env.CI?undefined:process.env.BROWSER_CHANNEL||'msedge',headless:true});
+const page=await browser.newPage({colorScheme:'light'});
 for(const width of [1440,390,1024,820,320]){
- const page=await browser.newPage({viewport:{width,height:1000},colorScheme:'light'});
+ await page.setViewportSize({width,height:1000});
  const errors=[];
+ async function audit(){
+  await page.addScriptTag({path:'node_modules/axe-core/axe.min.js'});
+  const result=await page.evaluate(async()=> (await window.axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}})).violations.map(v=>[v.id,v.nodes.map(n=>n.target.join(' ')).slice(0,3)]));
+  if(result.length){console.log(width,page.url(),JSON.stringify(result));errors.push(...result)}
+ }
  page.on('pageerror',e=>errors.push(e.message));
  page.on('response',r=>{if(r.status()>=400) errors.push(r.url())});
  await page.goto('http://127.0.0.1:'+server.port+'/');
  await page.evaluate(()=>document.fonts.ready);
  if(process.env.SHOTS)await page.screenshot({path:width+'.png'});
- await page.click('#theme');
+ if(width<=820){
+   await page.focus('#menu');await page.keyboard.press('Enter');
+   assert(await page.locator('nav a:first-child').evaluate(e=>e===document.activeElement));
+   await page.keyboard.press('Escape');assert(await page.locator('#menu').evaluate(e=>e===document.activeElement));
+  }
+  await page.click('#theme');
  for(const n of [...nav.slice(1),'Home']){
   if(width<=820)await page.click('#menu');
   await page.locator('nav').getByText(n,{exact:true}).click();
@@ -23,6 +34,9 @@ for(const width of [1440,390,1024,820,320]){
   assert.equal(await page.getAttribute('html','data-theme'),'dark');
   await page.evaluate(()=>document.fonts.ready);
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),n+' overflow '+width);
+  if(width===1440||width===390){
+   await audit();await page.click('#theme');await audit();await page.click('#theme');
+  }
   if(n==='Publications'){
    await page.fill('input','zkexp');assert.equal(await page.locator('.paper:visible').count(),1);
    await page.click('.paper:visible summary:text("BibTeX")');
@@ -30,10 +44,11 @@ for(const width of [1440,390,1024,820,320]){
    await page.click('#reset');await page.selectOption('#year','2026');await page.selectOption('#type','Dissertation');
    assert.equal(await page.locator('.paper:visible').count(),1);
    await page.fill('input','missing');assert.equal(await page.locator('.paper:visible').count(),0);
-   await page.click('#reset');assert.equal(await page.locator('.paper:visible').count(),4);
+   await page.click('#reset');assert.equal(await page.locator('.paper:visible').count(),papers.length);
   }
   if(n==='Home'&&process.env.SHOTS)await page.screenshot({path:width+'dark.png'});
  }
- assert.deepEqual(errors,[]);console.log('Passed',width);await page.close();
+ if(errors.length){console.error(errors);process.exitCode=1;}else console.log('Passed',width);await page.evaluate(()=>localStorage.removeItem('theme'));
+ page.removeAllListeners('response');page.removeAllListeners('pageerror');
 }
 } finally {await browser?.close();await server.stop()}

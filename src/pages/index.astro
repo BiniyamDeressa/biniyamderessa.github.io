@@ -2,7 +2,9 @@
 import Frame from '../Frame.astro';
 import Knot from '../Knot.astro';
 import Icon from '../Icon.astro';
-import {areas,papers,profiles} from '../data.js';
+import {areas,papers,profiles,ideas,scholar,fellowship} from '../data.js';
+import {existsSync} from 'node:fs';
+const portrait=existsSync('public/portrait.jpg');
 ---
 <Frame page="Home">
 <section class="hero">
@@ -10,14 +12,20 @@ import {areas,papers,profiles} from '../data.js';
 <div class="label role">Postdoctoral Researcher <b>·</b> University of Waterloo</div>
 <h1>Biniyam Deressa<span>,</span> <em>Ph.D.</em></h1>
 <h2>Building trustworthy, secure and verifiable digital systems.</h2>
-<p>I study how distributed systems can learn from private data and how people can verify the computations they rely on.</p>
+<p>I develop cryptographic foundations and computational methods for trustworthy artificial intelligence, privacy-preserving computation and secure distributed systems.</p>
+<div class="expertise">Trustworthy AI&nbsp;· Applied Cryptography&nbsp;· Post-Quantum Security</div>
 <div class="actions"><a class="btn primary" href="/research/">Explore research <span>→</span></a><a class="btn" href="/publications/">Publications</a></div>
-<div class="profiles">{Object.entries(profiles).map(([n,url])=><a href={url}>{n} ↗</a>)}<a href="/cv/">CV →</a></div>
+<div class="profiles"><a href={scholar}>Scholar search ↗</a>{Object.entries(profiles).map(([n,url])=><a href={url}>{n} ↗</a>)}<a href="/cv/">CV →</a></div>
 </div><Knot/>
 </section>
 <section class="block"><div class="heading"><h2>Research directions</h2><a href="/research/">All research →</a></div>
 <div class="cards">{areas.map((a,i)=><a class="card" href={'/research/#area-'+i}><Icon i={i}/><span class="corner">↗</span><h3>{a.title}</h3><p>{a.brief}</p></a>)}</div></section>
 <section class="block"><div class="heading"><h2>Selected publications</h2><a href="/publications/">All publications →</a></div>
 {papers.filter(p=>p.doi).map(p=><a class="row" href={'/publications/#'+p.id}><small>{p.year}</small><div><h3>{p.title}</h3><p>{p.venue}</p></div><span>→</span></a>)}</section>
-<section class="block"><div class="heading"><h2>Articles & insights</h2><a href="/insights/">All topics →</a></div><a href="/insights/" class="row"><small>Forthcoming</small><h3>Can Federated Learning Truly Be Trusted?</h3><span>→</span></a></section>
+<section class="block"><div class="heading"><h2>Articles & insights</h2><a href="/insights/">All topics →</a></div><a href="/insights/" class="row"><small>Forthcoming</small><h3>{ideas[0][1]}</h3><span>→</span></a></section>
+<section class="block about" id="about">
+<div>{portrait?<img src="/portrait.jpg" alt="Biniyam Deressa" width="220" height="260"/>:<h2>About me</h2>}</div>
+<div>{portrait&&<h2>About me</h2>}<p>I’m a Postdoctoral Researcher in Electrical and Computer Engineering at the University of Waterloo, where I earned my Ph.D. in 2026. My work connects machine learning, cryptography and distributed computing.</p>
+<details><summary>Full biography</summary><p>I studied electrical and computer engineering at Addis Ababa University and computer networks at Ryerson University. Before my doctoral studies, I worked as a network engineer. In 2021, I received an <a href={fellowship}>IBET Momentum Fellowship</a> at Waterloo.</p><p>My doctoral research asked how participants can train a model together when they cannot share their data or assume everyone acts honestly. I now study related questions about private computation, verifiable results and the security of decentralized systems.</p></details>
+<div class="actions"><a href="/cv/">Curriculum vitae →</a><a href="/Biniyam-Deressa-CV.pdf" download>Download CV (PDF) ↓</a></div></div></section>
 </Frame>

@@ -7,17 +7,20 @@ export const profiles = {
 };
 const journal='IACR Communications in Cryptology';
 const authors='Biniyam Deressa and M. Anwar Hasan';
+export const scholar='https://scholar.google.com/scholar?q=author%3A%22Biniyam+Deressa%22+Hasan';
+export const fellowship='https://ibetphd.ca/stories/biniyam-deressa/';
+export const waterloo='https://uwaterloo.ca/electrical-computer-engineering/events/phd-defence-notice-towards-trustworthy-federated-learning';
 export const papers = [
-  {id:'zkExp', year:2026, type:'Journal', venue:journal, volume:3, number:1, authors,
+  {id:'zkExp', tags:['Zero-knowledge proofs','Exponentiation'], contribution:'zkExp encodes the steps of exponentiation as a computation trace so a verifier can check a succinct proof while the inputs remain private.', year:2026, type:'Journal', venue:journal, volume:3, number:1, authors,
    title:'zkExp: Zero-Knowledge Succinct Exponentiation Proofs',doi:'10.62056/ahsg893y6',
    note:'How can someone check an exponentiation without learning the private inputs? zkExp studies succinct zero-knowledge proofs for this operation.'},
-  {id:'zkMaP', year:2025, type:'Journal', venue:journal, volume:2, number:3, authors,
+  {id:'zkMaP',tags:['Matrix multiplication','Succinct arguments'], contribution:'zkMaP reduces the task of checking a matrix product to an inner-product relation and uses a polynomial identity to verify it in zero knowledge.', year:2025, type:'Journal', venue:journal, volume:2, number:3, authors,
    title:'zkMaP: Zero-Knowledge Succinct Non-Interactive Matrix Multiplication Proofs',doi:'10.62056/angy11fgx',
    note:'Matrix multiplication is a building block of machine learning. zkMaP lets a prover demonstrate that a matrix product is correct without an interactive exchange with the verifier.'},
-  {id:'TrustBandit', year:2024, type:'Conference', venue:'IEEE INFOCOM 2024 – IEEE Conference on Computer Communications Workshops (INFOCOM WKSHPS)',authors,
+  {id:'TrustBandit',tags:['Federated learning','Adversarial robustness','Online learning'],contribution:'TrustBandit uses a multi-armed bandit to learn which clients to select from partial feedback, limiting the influence of poisoned updates.', year:2024, type:'Conference', venue:'IEEE INFOCOM 2024 – IEEE Conference on Computer Communications Workshops (INFOCOM WKSHPS)',authors,
    title:'TrustBandit: Optimizing Client Selection for Robust Federated Learning Against Poisoning Attacks',doi:'10.1109/INFOCOMWKSHPS61880.2024.10620802',pages:'1--8',
    note:'A server chooses clients for each training round with limited information about past contributions. TrustBandit treats that choice as a bandit problem, balancing exploration with evidence about client reliability.'},
-  {id:'Thesis',year:2026,type:'Dissertation',venue:'University of Waterloo',authors:'Biniyam Deressa',url:'https://hdl.handle.net/10012/23667',
+  {id:'Thesis',tags:['Federated learning','Encrypted aggregation','Verifiable ML'],contribution:'The dissertation connects client selection, anomaly detection over encrypted updates and proofs of computation in a modular framework for federated learning.',year:2026,type:'Dissertation',venue:'University of Waterloo',authors:'Biniyam Deressa',url:'https://hdl.handle.net/10012/23667',
    title:'Towards Trustworthy Federated Learning: Security, Privacy, and Verifiability',
    note:'My dissertation examines three decisions in federated learning. Who should train the model? What can the server learn from updates? How can participants check the computation?'}
 ].map(p=>({...p,url:p.url||'https://doi.org/'+p.doi})).sort((a,b)=>b.year-a.year);
@@ -27,12 +30,17 @@ export function bib(p){
  return '@'+kind+'{Deressa'+p.year+p.id+',\n'+Object.entries(fields).filter(([,v])=>v).map(([k,v])=>'  '+k+' = {' +v+'}').join(',\n')+'\n}';
 }
 export const areas=[
- {title:'Trustworthy intelligence',brief:'Robust learning from distributed data, even when some participants act maliciously.',question:'Who should contribute to the next training round?',body:'In federated learning, a server combines updates from clients it cannot fully observe. I study how to select participants when a poisoned update can affect the model that everyone shares.',work:'TrustBandit'},
- {title:'Cryptographic security',brief:'Privacy for collaborative computation through encryption and zero-knowledge proofs.',question:'What can a server detect without seeing individual updates?',body:'Hiding client updates makes it harder to spot harmful contributions. My doctoral work investigates how a server can look for anomalies in encrypted groups of updates while protecting individual contributions.',work:'Thesis'},
- {title:'Verifiable computing',brief:'Succinct proofs that let others check a computation without repeating it.',question:'How much work should a verifier have to do?',body:'A matrix product may be expensive to recompute and its inputs may be confidential. I study proof systems that let a verifier check a claimed result while the prover keeps sensitive values private.',work:'zkMaP'}
+ {title:'Trustworthy Artificial Intelligence',brief:'How can a shared model keep learning when some participants send misleading updates?',tags:['Federated learning','AI security','Byzantine robustness','Privacy-preserving ML'],question:'Who should contribute to the next training round?',body:'In federated learning, a server selects clients without seeing all their data or knowing who might submit a poisoned update. I study how to balance evidence about past contributions with the need to give new clients a chance to participate.',work:'TrustBandit'},
+ {title:'Applied & Post‑Quantum Cryptography',brief:'I study how to protect private data during computation and how to secure decentralized systems against quantum attacks.',tags:['Post-quantum cryptography','Blockchain security','Confidential transactions','Cryptanalysis'],question:'What should remain private, and for how long?',body:'My doctoral research examined how a server can detect anomalies in encrypted groups of updates. A related question guides my interest in blockchain security. How can participants validate a transaction without revealing its details, even as the cryptographic assumptions behind the system change?',work:'Thesis'},
+ {title:'Verifiable Computing',brief:'I design succinct proofs that let others check a computation without repeating it or seeing sensitive inputs.',tags:['Zero-knowledge proofs','Succinct arguments','Verifiable ML','Cryptographic proof systems'],question:'How much work should a verifier have to do?',body:'A matrix product can be expensive to recompute. I study how to express that computation as a small set of checks and how to protect the private values used to produce the result.',work:'zkMaP'}
 ];
 export const ideas=[
- ['Federated learning','Can Federated Learning Truly Be Trusted?','How the choice of training participants shapes the reliability of a shared model.'],
- ['Applied cryptography','Designing Confidential Payments for the Post-Quantum Era','What a payment system needs to hide, and what a verifier still needs to check.'],
- ['Trustworthy AI','Beyond Privacy: Why AI Systems Need Verifiability','Why keeping inputs private leaves a separate question about whether a computation was performed correctly.']
+ ['Trustworthy AI','Why Privacy Alone Cannot Make AI Trustworthy','A model can keep training data private and still learn from manipulated updates. What else should we check?','Perspective'],
+ ['Federated learning','The Fundamental Tension Between Privacy and Robustness in Federated Learning','What evidence can a server use to detect a poisoned update when individual contributions are hidden?','Technical analysis'],
+ ['Cryptography','What Does It Really Mean for a Blockchain to Be Post-Quantum Secure?','How signatures, commitments and the lifetime of a public ledger affect the answer.','Perspective'],
+ ['Zero-knowledge proofs','The Hidden Cost of Verifying a Computation','Where the work goes when checking a proof takes less time than repeating a calculation.','Technical article'],
+ ['Applied cryptography','When Cryptographic Security Proofs Meet Real-World Systems','Which assumptions survive the move from a security model to working software?','Perspective'],
+ ['AI and cryptography','Can AI Help Discover New Cryptographic Primitives?','How to distinguish a promising construction from one that can withstand scrutiny.','Open questions']
 ];
+// Add only published, dated essays here. Paths must resolve to local article pages.
+export const articles=[];

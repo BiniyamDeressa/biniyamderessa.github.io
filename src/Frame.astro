@@ -1,10 +1,20 @@
 ---
-import { nav } from './data.js';
+import { nav, profiles } from './data.js';
 import '@fontsource-variable/manrope';
 import '@fontsource-variable/source-serif-4';
 import '@fontsource-variable/source-serif-4/wght-italic.css';
 import './site.css';
-const {page,description='Biniyam Deressa, postdoctoral researcher at the University of Waterloo. Research in federated learning, applied cryptography and verifiable computing.'}=Astro.props;
+const {page}=Astro.props;
+const description=Astro.props.description||({
+ Home:'Biniyam Deressa, postdoctoral researcher at the University of Waterloo, studies trustworthy AI, applied and post-quantum cryptography, and verifiable computing.',
+ Research:'Explore research questions in adversarial learning, cryptographic privacy, blockchain security and succinct proofs of computation.',
+ Publications:'Search papers and the dissertation of Biniyam Deressa by year, topic or venue. Read contributions, follow DOI links and copy BibTeX citations.',
+ Projects:'Explore TrustBandit, zkMaP and zkExp, research projects on federated learning and zero-knowledge proofs.',
+ Insights:'Research notes and forthcoming perspectives on AI security, post-quantum blockchains and the cost of verification.',
+ CV:'Academic appointments, degrees, fellowship and selected publications of Biniyam Deressa, with a downloadable curriculum vitae.',
+ Contact:'Contact Biniyam Deressa at the University of Waterloo about research collaborations and speaking invitations.'
+})[page]||'Biniyam Deressa, University of Waterloo';
+const person={'@context':'https://schema.org','@type':'Person',name:'Biniyam Deressa',honorificSuffix:'Ph.D.',jobTitle:'Postdoctoral Researcher',worksFor:{'@type':'CollegeOrUniversity',name:'University of Waterloo'},url:Astro.site.href,sameAs:Object.values(profiles),knowsAbout:['Trustworthy AI','Post-quantum cryptography','Verifiable computing']};
 const title=(page==='Home'?'':page+' · ')+'Biniyam Deressa, Ph.D.';
 ---
 <!doctype html>
@@ -13,6 +23,13 @@ const title=(page==='Home'?'':page+' · ')+'Biniyam Deressa, Ph.D.';
 <meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>{title}</title><meta name="description" content={description}/><link rel="icon" href="/mark.svg"/>
 <link rel="canonical" href={new URL(page==='Page not found'?'/404.html':Astro.url.pathname,Astro.site)}/>
+<meta name="author" content="Biniyam Deressa"/>
+<meta property="og:title" content={title}/><meta property="og:description" content={description}/>
+<meta property="og:type" content={page==='Home'?'profile':'website'}/><meta property="og:url" content={new URL(Astro.url.pathname,Astro.site)}/>
+<meta property="og:image" content={new URL('/share.png',Astro.site)}/><meta property="og:image:alt" content="Biniyam Deressa, University of Waterloo, with a mathematical trefoil"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<link rel="alternate" type="application/rss+xml" title="Biniyam Deressa · Insights" href="/rss.xml"/>
+{page==='Home'&&<script type="application/ld+json" is:inline set:html={JSON.stringify(person)}/>}
 <script is:inline>
 try {document.documentElement.dataset.theme=localStorage.theme || (matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')} catch {}
 </script>
@@ -20,19 +37,21 @@ try {document.documentElement.dataset.theme=localStorage.theme || (matchMedia('(
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header><div class="wrap bar">
-<a href="/" class="brand" aria-label="Biniyam Deressa home">BD<span>.</span></a>
+<a href="/" class="brand" aria-label="BD. Biniyam Deressa home">BD<span>.</span></a>
 <nav id="links" aria-label="Main">{nav.map(n=><a href={n==='Home'?'/':'/'+n.toLowerCase()+'/'} aria-current={n===page?'page':undefined}>{n}</a>)}</nav>
 <button id="theme" aria-label="Switch color theme"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path class="moon" d="M21 14a9.3 9.3 0 0 1-11-11A9.3 9.3 0 1 0 21 14Z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/></g></svg></button>
 <button id="menu" aria-expanded="false" aria-controls="links">Menu</button>
 </div></header>
-<main id="main" class="wrap"><slot/></main>
+<main id="main" tabindex="-1" class="wrap"><slot/></main>
 <footer><div class="wrap bar"><span>© {new Date().getFullYear()} Biniyam Deressa</span><a href="/contact/">Get in touch ↗</a></div></footer>
 <script>
 const root=document.documentElement, theme=document.querySelector('#theme')!,menu=document.querySelector('#menu')!;
 theme.addEventListener('click',()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';try{localStorage.theme=root.dataset.theme}catch{}});
-function toggle(open:boolean){menu.setAttribute('aria-expanded',String(open));document.querySelector('nav')!.classList.toggle('open',open)}
+function toggle(open:boolean){menu.setAttribute('aria-expanded',String(open));document.querySelector('nav')!.classList.toggle('open',open);if(open)document.querySelector<HTMLElement>('nav a')?.focus()}
 menu.addEventListener('click',()=>toggle(menu.getAttribute('aria-expanded')!=='true'));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.getAttribute('aria-expanded')==='true'){toggle(false);(menu as HTMLElement).focus()}});
+document.addEventListener('focusin',e=>{if(menu.getAttribute('aria-expanded')==='true'&&!(e.target as Element).closest('nav,#menu'))toggle(false)});
+document.addEventListener('click',e=>{if(!(e.target as Element).closest('nav,#menu'))toggle(false)});
 </script>
 </body></html>
 

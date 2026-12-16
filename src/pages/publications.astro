@@ -1,9 +1,9 @@
 ---
 import Frame from '../Frame.astro';
-import {papers,bib} from '../data.js';
+import {papers,bib,scholar} from '../data.js';
 ---
 <Frame page="Publications">
-<section class="intro"><div class="label">Biniyam Deressa, Ph.D.</div><h1>Publications</h1>
+<section class="intro"><div class="label">Biniyam Deressa, Ph.D.</div><h1>Publications</h1><p><a href={scholar}>Search Google Scholar ↗</a></p>
 <div class="filters">
 <label>Search<input type="search" placeholder="Title, author, venue or keyword"/></label>
 <label>Year<select id="year"><option value="">All years</option>{[...new Set(papers.map(p=>p.year))].map(y=><option>{y}</option>)}</select></label>
@@ -12,7 +12,7 @@ import {papers,bib} from '../data.js';
 </div><p role="status">{papers.length} results</p></section>
 {papers.map(p=><article class="split paper" id={p.id} data-year={p.year} data-type={p.type}>
 <small>{p.year} · {p.type}</small><div><h3><a href={p.url}>{p.title} ↗</a></h3><p>{p.authors}<br/><em>{p.venue}</em>{p.volume&&' '+p.volume+'('+p.number+')'}</p>
-<div class="actions"><a href={p.url}>{p.doi?'DOI':'Waterloo record'} ↗</a>{p.pdf&&<a href={p.pdf}>PDF ↗</a>}{p.code&&<a href={p.code}>Code ↗</a>}
+<strong>Research contribution</strong><p>{p.contribution}</p><ul class="tags">{p.tags.map(t=><li>{t}</li>)}</ul><div class="actions"><a href={p.url}>{p.doi?'DOI':'Waterloo record'} ↗</a>{p.pdf&&<a href={p.pdf}>PDF ↗</a>}{p.code&&<a href={p.code}>Code ↗</a>}
 <details><summary>Summary</summary><p>{p.note}</p></details>
 <details><summary>BibTeX</summary><pre>{bib(p)}</pre><button class="btn copy">Copy BibTeX</button></details></div></div></article>)}
 <script>

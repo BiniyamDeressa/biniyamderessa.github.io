@@ -17,3 +17,17 @@ for(const page of [...nav,'404']){
 for(const p of papers)assert(bib(p).includes(p.url));
 assert(read('/research/').includes('katex-mathml'));
 console.log('All pages, local links, fragments, navigation, citations and math passed.');
+
+const descriptions = new Set();
+for(const page of nav){
+ const html=read(page==='Home'?'/':'/'+page.toLowerCase()+'/');
+ descriptions.add(html.match(/name="description" content="([^"]+)"/)[1]);
+ assert(html.includes('property="og:image"'));
+}
+assert.equal(descriptions.size,nav.length);
+assert.match(read('/'),/application\/ld\+json/);
+assert.match(read('/robots.txt'),/sitemap.xml/);
+assert.equal(read('/sitemap.xml').match(/<loc>/g).length,nav.length+(await import('../src/data.js')).articles.length);
+assert(!read('/rss.xml').includes('Forthcoming'));
+assert(read('/Biniyam-Deressa-CV.pdf').startsWith('%PDF'));
+console.log('Metadata, CV, sitemap and RSS passed.');
