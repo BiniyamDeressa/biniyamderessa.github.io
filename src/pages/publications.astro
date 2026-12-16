@@ -1,0 +1,37 @@
+---
+import Frame from '../Frame.astro';
+import {papers,bib} from '../data.js';
+---
+<Frame page="Publications">
+<section class="intro"><div class="label">Biniyam Deressa, Ph.D.</div><h1>Publications</h1>
+<div class="filters">
+<label>Search<input type="search" placeholder="Title, author, venue or keyword"/></label>
+<label>Year<select id="year"><option value="">All years</option>{[...new Set(papers.map(p=>p.year))].map(y=><option>{y}</option>)}</select></label>
+<label>Type<select id="type"><option value="">All types</option>{papers.map(p=>p.type).filter((x,i,a)=>a.indexOf(x)===i).map(t=><option>{t}</option>)}</select></label>
+<button class="btn" id="reset">Reset</button>
+</div><p role="status">{papers.length} results</p></section>
+{papers.map(p=><article class="split paper" id={p.id} data-year={p.year} data-type={p.type}>
+<small>{p.year} · {p.type}</small><div><h3><a href={p.url}>{p.title} ↗</a></h3><p>{p.authors}<br/><em>{p.venue}</em>{p.volume&&' '+p.volume+'('+p.number+')'}</p>
+<div class="actions"><a href={p.url}>{p.doi?'DOI':'Waterloo record'} ↗</a>{p.pdf&&<a href={p.pdf}>PDF ↗</a>}{p.code&&<a href={p.code}>Code ↗</a>}
+<details><summary>Summary</summary><p>{p.note}</p></details>
+<details><summary>BibTeX</summary><pre>{bib(p)}</pre><button class="btn copy">Copy BibTeX</button></details></div></div></article>)}
+<script>
+const search=document.querySelector('input')!,year=document.querySelector<HTMLSelectElement>('#year')!,type=document.querySelector<HTMLSelectElement>('#type')!;
+const entries=[...document.querySelectorAll<HTMLElement>('.paper')];
+function filter(){
+ let count=0;
+ for(const p of entries){
+  p.hidden=!!((year.value&&p.dataset.year!==year.value)||(type.value&&p.dataset.type!==type.value)||!search.value.toLowerCase().trim().split(/\s+/).every(term=>p.textContent!.toLowerCase().includes(term)));
+  if(!p.hidden) count++;
+ }
+ document.querySelector('[role=status]')!.textContent=count?count+(count===1?' result':' results'):'No matches. Try a different term or reset the filters.';
+}
+for(const el of [search,year,type])el.addEventListener('input',filter);
+document.querySelector('#reset')!.addEventListener('click',()=>{search.value=year.value=type.value='';filter()});
+document.querySelectorAll('.copy').forEach(btn=>btn.addEventListener('click',async()=>{
+ const pre=btn.previousElementSibling!;
+ try {await navigator.clipboard.writeText(pre.textContent!);btn.textContent='Copied'}catch{const range=document.createRange();range.selectNodeContents(pre);window.getSelection()?.removeAllRanges();window.getSelection()?.addRange(range);btn.textContent='Selected — copy manually'}
+ setTimeout(()=>btn.textContent='Copy BibTeX',2500);
+}));
+filter();
+</script></Frame>

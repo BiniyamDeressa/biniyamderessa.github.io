@@ -1,0 +1,23 @@
+---
+import Frame from '../Frame.astro';
+import Knot from '../Knot.astro';
+import Icon from '../Icon.astro';
+import {areas,papers,profiles} from '../data.js';
+---
+<Frame page="Home">
+<section class="hero">
+<div>
+<div class="label role">Postdoctoral Researcher <b>·</b> University of Waterloo</div>
+<h1>Biniyam Deressa<span>,</span> <em>Ph.D.</em></h1>
+<h2>Building trustworthy, secure and verifiable digital systems.</h2>
+<p>I study how distributed systems can learn from private data and how people can verify the computations they rely on.</p>
+<div class="actions"><a class="btn primary" href="/research/">Explore research <span>→</span></a><a class="btn" href="/publications/">Publications</a></div>
+<div class="profiles">{Object.entries(profiles).map(([n,url])=><a href={url}>{n} ↗</a>)}<a href="/cv/">CV →</a></div>
+</div><Knot/>
+</section>
+<section class="block"><div class="heading"><h2>Research directions</h2><a href="/research/">All research →</a></div>
+<div class="cards">{areas.map((a,i)=><a class="card" href={'/research/#area-'+i}><Icon i={i}/><span class="corner">↗</span><h3>{a.title}</h3><p>{a.brief}</p></a>)}</div></section>
+<section class="block"><div class="heading"><h2>Selected publications</h2><a href="/publications/">All publications →</a></div>
+{papers.filter(p=>p.doi).map(p=><a class="row" href={'/publications/#'+p.id}><small>{p.year}</small><div><h3>{p.title}</h3><p>{p.venue}</p></div><span>→</span></a>)}</section>
+<section class="block"><div class="heading"><h2>Articles & insights</h2><a href="/insights/">All topics →</a></div><a href="/insights/" class="row"><small>Forthcoming</small><h3>Can Federated Learning Truly Be Trusted?</h3><span>→</span></a></section>
+</Frame>
