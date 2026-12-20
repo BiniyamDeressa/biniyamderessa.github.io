@@ -8,7 +8,22 @@ The site uses Astro with local fonts, a mathematical trefoil drawn in SVG, KaTeX
 
 ## Deployment
 
-Pushes to main run [the Pages workflow](https://github.com/BiniyamDeressa/biniyamderessa.github.io/actions/workflows/pages.yml). GitHub Actions builds and tests the static site before deploying it to GitHub Pages.
+The source lives on `main`. GitHub Pages serves the tested static files from the root of `gh-pages`. Pushing source alone leaves the live site unchanged.
+
+To publish a revision from the repository root, use Node.js 24 and Git with the repository owner's sign-in. Run these commands in order, stopping on any error.
+
+```sh
+npm ci
+npm run build
+npm test
+node tests/browser.mjs
+git push https://BiniyamDeressa@github.com/BiniyamDeressa/biniyamderessa.github.io.git main
+node tests/publish.mjs
+```
+
+The publish command requires a clean source checkout matching the remote main branch. It creates a commit containing the contents of `dist` and pushes it to `gh-pages` without force. Check the [Pages deployment](https://github.com/BiniyamDeressa/biniyamderessa.github.io/actions) and verify the live site after publishing.
+
+The optional manual workflow is for a future switch to GitHub Actions as the Pages source. Leave it unused while publishing from the branch.
 
 ## Local preview
 
