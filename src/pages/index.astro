@@ -2,7 +2,8 @@
 import Frame from '../Frame.astro';
 import Knot from '../Knot.astro';
 import Icon from '../Icon.astro';
-import {areas,papers,profiles,ideas,scholar,fellowship} from '../data.js';
+import {areas,papers,profiles,fellowship} from '../data.js';
+import MatrixCheck from '../MatrixCheck.astro';
 import {Image} from 'astro:assets';
 import portrait from '../portrait.png';
 ---
@@ -12,17 +13,17 @@ import portrait from '../portrait.png';
 <div class="label role">Postdoctoral Researcher <b>·</b> University of Waterloo</div>
 <h1>Biniyam Deressa<span>,</span> <em>Ph.D.</em></h1>
 <h2>Building trustworthy, secure and verifiable digital systems.</h2>
-<p>I develop cryptographic foundations and computational methods for trustworthy artificial intelligence, privacy-preserving computation and secure distributed systems.</p>
+<p>I study two questions about shared computation. How can we train a model when some participants act maliciously? How can we check the result when the data must stay private?</p>
 <div class="expertise">Trustworthy AI&nbsp;· Applied Cryptography&nbsp;· Post-Quantum Security</div>
 <div class="actions"><a class="btn primary" href="/research/">Explore research <span>→</span></a><a class="btn" href="/publications/">Publications</a></div>
-<div class="profiles"><a href={scholar}>Scholar search ↗</a>{Object.entries(profiles).map(([n,url])=><a href={url}>{n} ↗</a>)}<a href="/cv/">CV →</a></div>
+<div class="profiles"><a href="#about">About me ↓</a>{Object.entries(profiles).map(([n,url])=><a href={url}>{n} ↗</a>)}<a href="/cv/">CV →</a></div>
 </div><Knot/>
 </section>
 <section class="block"><div class="heading"><h2>Research directions</h2><a href="/research/">All research →</a></div>
 <div class="cards">{areas.map((a,i)=><a class="card" href={'/research/#area-'+i}><Icon i={i}/><span class="corner">↗</span><h3>{a.title}</h3><p>{a.brief}</p></a>)}</div></section>
+<MatrixCheck/>
 <section class="block"><div class="heading"><h2>Selected publications</h2><a href="/publications/">All publications →</a></div>
 {papers.filter(p=>p.doi).map(p=><a class="row" href={'/publications/#'+p.id}><small>{p.year}</small><div><h3>{p.title}</h3><p>{p.venue}</p></div><span>→</span></a>)}</section>
-<section class="block"><div class="heading"><h2>Articles & insights</h2><a href="/insights/">All topics →</a></div><a href="/insights/" class="row"><small>Forthcoming</small><h3>{ideas[0][1]}</h3><span>→</span></a></section>
 <section class="block about" id="about">
 <div><Image src={portrait} alt="Biniyam Deressa" width={440} height={440} format="webp" quality={90} loading="lazy" /></div>
 <div><h2>About me</h2><p>I’m a Postdoctoral Researcher in Electrical and Computer Engineering at the University of Waterloo, where I earned my Ph.D. in 2026. My work connects machine learning, cryptography and distributed computing.</p>

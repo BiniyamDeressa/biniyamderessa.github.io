@@ -1,23 +1,14 @@
 # Biniyam Deressa · Academic website
 
-Static Astro website for https://biniyamderessa.github.io/ with self-hosted type, an original SVG trefoil, local publication search and build-time KaTeX.
+[Visit the website](https://biniyamderessa.github.io/) · [Publications](https://biniyamderessa.github.io/publications/) · [Interactive matrix example](https://biniyamderessa.github.io/insights/#matrix)
 
-## Publish from Windows
+Research in trustworthy AI, applied and post-quantum cryptography, and verifiable computing at the University of Waterloo.
 
-1. In a browser signed in as the repository owner, open [Pages settings](https://github.com/BiniyamDeressa/biniyamderessa.github.io/settings/pages). Under **Build and deployment → Source**, choose **GitHub Actions**. Skip the suggested templates. If GitHub requires a first commit, do step 2 first and rerun the workflow after changing this setting.
-2. Extract the source ZIP into a new folder. Open PowerShell in that folder, where package.json is visible. For the empty target repository, run the following commands with Git for Windows installed. Sign in through Git's browser prompt as BiniyamDeressa. If Git has a different account saved, the account in the remote URL helps select the right one.
+The site uses Astro with local fonts, a mathematical trefoil drawn in SVG, KaTeX and a searchable bibliography. The interactive example illustrates checking a matrix product with visible inputs. It does not implement a zero-knowledge protocol.
 
-```powershell
-git init -b main
-git remote add origin https://BiniyamDeressa@github.com/BiniyamDeressa/biniyamderessa.github.io.git
-git add .
-git -c user.name="Website Builder" -c user.email="builder@localhost" commit -m "Publish academic site"
-git push -u origin main
-```
+## Deployment
 
-If the remote already has commits, clone it first, copy the extracted files including .github into the clone, review changes, then add, commit and push normally. Never force-push. If using the original project folder with Git already configured, skip initialization and use `git remote set-url origin https://BiniyamDeressa@github.com/BiniyamDeressa/biniyamderessa.github.io.git` followed by `git push -u origin main`.
-
-3. Open [Actions](https://github.com/BiniyamDeressa/biniyamderessa.github.io/actions), choose **Publish academic site**, and verify both build and deploy succeed. If needed, choose **Run workflow** on main. Visit https://biniyamderessa.github.io/ and check the links. Each later push to main automatically rebuilds the site.
+Pushes to main run [the Pages workflow](https://github.com/BiniyamDeressa/biniyamderessa.github.io/actions/workflows/pages.yml). GitHub Actions builds and tests the static site before deploying it to GitHub Pages.
 
 ## Local preview
 
@@ -44,5 +35,3 @@ The site uses a production build for automated tests. Run `npm test` after build
 [ORCID](https://orcid.org/0000-0002-9612-8695) · [Waterloo dissertation](https://hdl.handle.net/10012/23667) · [Waterloo contact notice](https://uwaterloo.ca/electrical-computer-engineering/events/phd-defence-notice-towards-trustworthy-federated-learning) · [zkExp](https://doi.org/10.62056/ahsg893y6) · [zkMaP](https://doi.org/10.62056/angy11fgx) · [TrustBandit](https://doi.org/10.1109/INFOCOMWKSHPS61880.2024.10620802).
 
 The summaries are original descriptions of public work. No confidential results, private files, analytics or credentials are needed.
-
-

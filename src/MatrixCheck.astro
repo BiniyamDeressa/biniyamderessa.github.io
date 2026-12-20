@@ -1,0 +1,92 @@
+---
+const A=[[2,1],[1,3],[3,2]], B=[[1,3,2],[2,1,4]];
+const product=A.flatMap(([a,b])=>B[0].map((v,j)=>a*v+b*B[1][j]));
+---
+<section class="block example" id="matrix" aria-labelledby="question">
+  <div>
+    <small>Interactive example · zkMaP</small>
+    <h2 id="question">Can you spot the wrong entry?</h2>
+    <p>Someone sends you the product of two matrices. One number is wrong. Select an entry in <em>C</em> to check it against a row of <em>A</em> and a column of <em>B</em>.</p>
+    <p>Here you can see both inputs. What if they’re private? In zkMaP, we study how to prove a whole matrix product is correct in zero knowledge.</p>
+    <a href="/publications/#zkMaP">Explore the paper →</a>
+  </div>
+  <div class="paperboard" data-a={JSON.stringify(A)} data-b={JSON.stringify(B)} data-product={JSON.stringify(product)}>
+    <div class="equation">
+      {[A,B].map((m,k)=><>
+        <div class="factor">
+          <em>{k?'B':'A'}</em>
+          <div class="grid" style={'--n:'+m[0].length} role="group" aria-label={k?'Matrix B':'Matrix A'}>
+            {m.flat().map((v,i)=><span class="num" data-axis={k?'c'+i%3:'r'+Math.floor(i/2)}><span class="sr">Row {Math.floor(i/m[0].length)+1}, column {i%m[0].length+1}, </span>{v}</span>)}
+          </div>
+        </div>
+        <span class="op" aria-hidden="true">{k?'=':'×'}</span>
+      </>)}
+      <div class="factor output">
+        <em>C</em>
+        <div class="grid" role="group" aria-label="Claimed product C">
+          {product.map((v,i)=><button aria-label={'Check row '+(Math.floor(i/3)+1)+', column '+(i%3+1)+', value '+(v+Number(i===5))}>{v+Number(i===5)}</button>)}
+        </div>
+      </div>
+    </div>
+    <div class="result" role="status" aria-atomic="true">Choose any number in C to see the calculation.</div>
+    <div class="tools"><button class="hint">Show answer</button><button class="again">New round ↻</button></div>
+  </div>
+</section>
+<script>
+ const board=document.querySelector<HTMLElement>('.paperboard')!;
+ const a:number[][]=JSON.parse(board.dataset.a!),b:number[][]=JSON.parse(board.dataset.b!),values:number[]=JSON.parse(board.dataset.product!);
+ const cells=[...board.querySelectorAll<HTMLButtonElement>('.output button')];
+ const status=board.querySelector<HTMLElement>('.result')!;
+ let wrong=5;
+ function check(i:number){
+   const r=Math.floor(i/3),c=i%3;
+   board.querySelectorAll<HTMLElement>('.num').forEach(el=>el.classList.toggle('lit',['r'+r,'c'+c].includes(el.dataset.axis!)));
+   cells.forEach((cell,j)=>cell.classList.toggle('current',i===j));
+   const calculation=a[r].map((v,k)=>v+' × '+b[k][c]).join(' + ')+' = '+values[i];
+   const hit=i===wrong;
+   cells[i].dataset.mark=hit?'wrong':'checked';
+   status.textContent=calculation+'. '+(hit?'The entry should be '+values[i]+' instead of '+cells[i].textContent+'.':'This entry checks out. '+(cells[wrong].dataset.mark?'':'Try another.'));
+ }
+ cells.forEach((cell,i)=>cell.addEventListener('click',()=>check(i)));
+ board.querySelector('.hint')!.addEventListener('click',()=>check(wrong));
+ board.querySelector('.again')!.addEventListener('click',()=>{
+   wrong=(wrong+1+Math.floor(Math.random()*8))%9;
+   cells.forEach((cell,i)=>{
+     cell.textContent=String(values[i]+Number(i===wrong));
+     cell.setAttribute('aria-label','Check row '+(Math.floor(i/3)+1)+', column '+(i%3+1)+', value '+cell.textContent);
+     cell.classList.remove('current');delete cell.dataset.mark;
+   });
+   board.querySelectorAll('.lit').forEach(el=>el.classList.remove('lit'));
+   status.textContent='New round. A different entry in C is wrong.';
+ });
+</script>
+<style>
+ .example{display:grid;grid-template-columns:1fr 1.3fr;gap:5%;align-items:center}
+ h2{margin-top:12px}
+ .paperboard{background:var(--soft);border-radius:16px;padding:32px 20px 12px;text-align:center}
+ .equation,.tools{display:flex;align-items:center;justify-content:center;gap:clamp(10px,1.25vw,21px)}
+ .equation{font:500 22px/1.2 var(--serif);font-variant-numeric:lining-nums tabular-nums}
+ .factor{display:grid;gap:12px;justify-items:center}
+ .grid{display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:4px;align-content:center;min-height:144px;position:relative;padding:0 6px}
+ .grid:before,.grid:after{content:'';position:absolute;inset:0 auto 0 0;width:6px;border:1.5px solid var(--ink);border-right:none}
+ .grid:after{left:auto;right:0;transform:rotate(180deg)}
+ .num,.grid button{display:grid;place-items:center;border-radius:6px}
+ .num{width:clamp(29px,2.9vw,42px);height:44px}
+ .grid button{background:var(--card);width:44px;height:44px;border:1px solid var(--control);color:var(--teal)}
+ .grid button:hover,.grid button.current,.lit{background:var(--teal);color:var(--bg)}
+ .grid button[data-mark]{text-decoration:underline;text-underline-offset:4px}
+ .grid button[data-mark=wrong]{outline:3px double var(--focus);outline-offset:-5px}
+ .grid button:focus-visible{box-shadow:0 0 0 3px var(--soft),0 0 0 6px var(--focus)}
+ .op{margin-top:38px}
+ .tools{border-top:1px solid var(--control);justify-content:space-between}
+ .tools button{font-size:14px;font-weight:750;color:var(--teal);min-height:46px}
+ .tools button:hover{text-decoration:underline}
+ .result{font-size:15px;margin:20px 0 6px;min-height:3.3em;align-content:center;font-weight:650}
+ .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ @media(max-width:1000px){.example{grid-template-columns:1fr;gap:24px}.example p{max-width:none}.num{width:40px}}
+ @media(max-width:560px){
+  .paperboard{padding:18px 12px 6px}.equation{display:grid;grid-template-columns:auto auto auto;gap:10px 14px;font-size:19px}
+  .output{grid-column:1/-1}.op:nth-child(4){display:none}.output em:before{content:"= "}.factor{gap:6px}.op{margin-top:28px}
+  .num{height:29px;width:30px}.grid{min-height:96px}.result{margin-top:12px;font-size:14px}
+ }
+</style>

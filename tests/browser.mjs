@@ -37,6 +37,19 @@ for(const width of [1440,390,1024,820,320]){
   if(width===1440||width===390){
    await audit();await page.click('#theme');await audit();await page.click('#theme');
   }
+  if(n==='Home'||n==='Insights'){
+   const board=page.locator('.paperboard');
+   await board.locator('.output button').first().click();
+   assert.match(await board.locator('.result').innerText(),/checks out/);
+   await board.locator('.hint').click();
+   assert.match(await board.locator('.result').innerText(),/14 instead of 15/);
+   if(process.env.SHOTS && n==='Home')await page.locator('#matrix').screenshot({path:'matrix-'+width+'.png'});
+   await board.locator('.again').click();
+   assert.equal(await board.locator('[data-mark]').count(),0);
+   await board.locator('.output button').nth(5).click();
+   assert.match(await board.locator('.result').innerText(),/checks out/);
+   await page.evaluate(()=>window.scrollTo(0,0));
+  }
   if(n==='Publications'){
    await page.fill('input','zkexp');assert.equal(await page.locator('.paper:visible').count(),1);
    await page.click('.paper:visible summary:text("BibTeX")');
