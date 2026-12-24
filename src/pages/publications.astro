@@ -14,7 +14,7 @@ import {papers,bib,scholar} from '../data.js';
 <small>{p.year} · {p.type}</small><div><h3><a href={p.url}>{p.title} ↗</a></h3><p>{p.authors}<br/><em>{p.venue}</em>{p.volume&&' '+p.volume+'('+p.number+')'}</p>
 <strong>Research contribution</strong><p>{p.contribution}</p><ul class="tags">{p.tags.map(t=><li>{t}</li>)}</ul><div class="actions"><a href={p.url}>{p.doi?'DOI':'Waterloo record'} ↗</a>{p.pdf&&<a href={p.pdf}>PDF ↗</a>}{p.code&&<a href={p.code}>Code ↗</a>}
 <details><summary>Summary</summary><p>{p.note}</p></details>
-<details><summary>BibTeX</summary><pre>{bib(p)}</pre><button class="btn copy">Copy BibTeX</button></details></div></div></article>)}
+<details id={p.id+'-bib'}><summary>BibTeX</summary><pre>{bib(p)}</pre><button class="btn copy">Copy BibTeX</button></details></div></div></article>)}
 <script>
 const search=document.querySelector('input')!,year=document.querySelector<HTMLSelectElement>('#year')!,type=document.querySelector<HTMLSelectElement>('#type')!;
 const entries=[...document.querySelectorAll<HTMLElement>('.paper')];
@@ -33,5 +33,12 @@ document.querySelectorAll('.copy').forEach(btn=>btn.addEventListener('click',asy
  try {await navigator.clipboard.writeText(pre.textContent!);btn.textContent='Copied'}catch{const range=document.createRange();range.selectNodeContents(pre);window.getSelection()?.removeAllRanges();window.getSelection()?.addRange(range);btn.textContent='Selected — copy manually'}
  setTimeout(()=>btn.textContent='Copy BibTeX',2500);
 }));
-filter();
+function showCitation(){
+ const detail=document.getElementById(location.hash.slice(1));
+ if(detail instanceof HTMLDetailsElement){
+   detail.open=true;
+   detail.closest('article')?.scrollIntoView();
+ }
+}
+filter();showCitation();window.addEventListener('hashchange',showCitation);
 </script></Frame>

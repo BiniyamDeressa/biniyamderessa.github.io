@@ -1,0 +1,115 @@
+---
+import MatrixCheck from './MatrixCheck.astro';
+---
+<section class="block lab" id="lab" aria-labelledby="lab-title">
+ <div class="heading">
+  <h2 id="lab-title">Interactive research</h2>
+  <div class="select" role="group" aria-label="Choose an example">
+   <button aria-pressed="true" aria-controls="aggregation">Private averages</button>
+   <button aria-pressed="false" aria-controls="matrix">Matrix verification</button>
+  </div>
+ </div>
+ <section id="aggregation" aria-labelledby="average-title">
+  <div>
+   <small>Federated learning</small>
+   <h3 id="average-title">What does an average hide?</h3>
+   <p>Three participants each send one number. In round A, all three send 4. Move the slider to change how much they disagree in round B. What can a server learn if it sees only the mean?</p>
+   <p>Even a correctly calculated mean can hide a large contribution. An unusual value could reflect different local data, a mistake or deliberate manipulation.</p>
+   <a href="/publications/#Thesis">Read the dissertation →</a>
+  </div>
+  <div class="experiment">
+   <div class="top"><strong>Two training rounds</strong><button class="view" aria-pressed="false">Server view</button></div>
+   <div class="rounds">
+    {[[4,4,4],[1,1,10]].map((values,i)=><div class="round">
+      <strong>Round {i?'B':'A'}</strong>
+      <div class="bars" aria-label={'Round '+(i?'B':'A')+' contributions'} role="group">
+       {values.map((v,k)=><div class="column"><span class="amount" style={'--h:'+(v/12*100)+'%'}><b>{v}</b></span><span class="person">{'ABC'[k]}</span></div>)}
+      </div>
+      <div class="mean">Mean <b>4</b></div>
+    </div>)}
+   </div>
+   <div class="hidden-note">Only the mean of each round is visible. Select Server view again to compare individual contributions.</div>
+   <label for="spread">Disagreement in round B</label>
+   <input id="spread" type="range" min="0" max="4" step="1" value="3"/>
+   <div class="ends"><span>Equal</span><span>More spread</span></div>
+   <div role="status" class="explain">Round B averages (1 + 1 + 10) ÷ 3 = 4. The largest contribution is 10.</div>
+   <p class="note">Illustration with equal weights. Server view shows only the two means. It simulates the information available, without encrypting the numbers.</p>
+  </div>
+ </section>
+ <div class="matrix-wrap" hidden><MatrixCheck/></div>
+</section>
+<script>
+ const lab=document.querySelector<HTMLElement>('.lab')!;
+ const buttons=lab.querySelectorAll<HTMLButtonElement>('.select button');
+ const matrix=lab.querySelector<HTMLElement>('.matrix-wrap')!;
+ const average=lab.querySelector<HTMLElement>('#aggregation')!;
+ function show(name:string){
+  const useMatrix=name==='matrix';
+  matrix.hidden=!useMatrix;average.hidden=useMatrix;
+  buttons.forEach(button=>button.setAttribute('aria-pressed',String(button.getAttribute('aria-controls')===name)));
+ }
+ function followLink(){
+   const id=location.hash.slice(1);
+   if(id==='aggregation'||id==='matrix'){
+    show(id);
+    lab.scrollIntoView();
+   }
+ }
+ buttons.forEach(button=>button.addEventListener('click',()=>{
+  const id=button.getAttribute('aria-controls')!;
+  show(id);history.replaceState(null,'','#'+id);
+ }));
+ window.addEventListener('hashchange',followLink);
+ followLink();
+ const spread=lab.querySelector<HTMLInputElement>('#spread')!;
+ const view=lab.querySelector<HTMLButtonElement>('.view')!;
+ const panel=lab.querySelector<HTMLElement>('.experiment')!;
+ const explanation=panel.querySelector<HTMLElement>('.explain')!;
+ function update(){
+   const d=Number(spread.value), values=[4-d,4-d,4+2*d];
+   const blind=view.getAttribute('aria-pressed')==='true';
+   panel.classList.toggle('blind',blind);
+   panel.querySelectorAll('.bars').forEach(el=>el.setAttribute('aria-hidden',String(blind)));
+   panel.querySelectorAll<HTMLElement>('.round:last-child .amount').forEach((el,i)=>{
+    el.style.setProperty('--h',values[i]/12*100+'%');el.querySelector('b')!.textContent=String(values[i]);
+   });
+   explanation.textContent=blind?'Both means are 4. From these two numbers alone, the server cannot tell whether the participants agreed.':
+    'Round B averages ('+values.join(' + ')+') ÷ 3 = 4. '+(d?'The largest contribution is '+values[2]+'.':'The two rounds are identical.');
+   spread.disabled=blind;
+ }
+ view.addEventListener('click',()=>{view.setAttribute('aria-pressed',String(view.getAttribute('aria-pressed')!=='true'));update()});
+ spread.addEventListener('input',update);
+ update();
+</script>
+<style>
+ .lab{scroll-margin-top:20px}
+ .select,.top,.rounds,.ends{display:flex;align-items:center;justify-content:space-between}
+ .select{gap:20px}
+ .select button,.view{font-size:14px;font-weight:750;min-height:44px}
+ .select button{color:var(--text);border-bottom:2px solid transparent}
+ .select button[aria-pressed=true]{color:var(--teal);border-color:var(--teal)}
+ .select button:hover{text-decoration:underline}
+ #aggregation:not([hidden]){display:grid;grid-template-columns:1fr 1.3fr;gap:5%;align-items:center}
+ .matrix-wrap :global(.example){border:none;padding:0}
+ h3{font-size:clamp(30px,2.7vw,38px);margin-top:14px}
+ .experiment{background:var(--soft);border-radius:16px;padding:20px clamp(16px,2.1vw,34px);font-size:14px}
+ .top{gap:10px}.top strong{font:550 22px/1.18 var(--serif)}
+ .view{border:1px solid var(--control);padding:0 12px;border-radius:8px;white-space:nowrap}
+ .view[aria-pressed=true]{background:var(--teal);color:var(--bg)}
+ .rounds{margin:18px 0;gap:12px}
+ .round{flex:1;background:var(--card);border-radius:10px;padding:14px 6px;text-align:center}
+ .bars{display:flex;justify-content:space-evenly;height:114px;margin-top:30px;align-items:end;position:relative}
+ .column{position:relative;width:20%;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+ .amount{height:var(--h);background:var(--teal);width:100%;position:relative;border-radius:4px 4px 0 0}
+ .amount b{position:absolute;bottom:100%;text-align:center;left:0;width:100%}
+ .person{font-size:12px;padding-top:4px;color:var(--text);position:absolute;top:100%;overflow:visible}
+ .mean{margin-top:29px;border-top:1px solid var(--line);padding-top:8px}
+ .mean b{font:600 24px var(--serif);color:var(--teal);padding-left:6px}
+ .blind .bars:after{content:'Hidden';position:absolute;inset:0;display:grid;place-items:center;background:repeating-linear-gradient(135deg,var(--soft) 0 2px,transparent 2px 9px);font-weight:750}
+ .blind .column{visibility:hidden}.hidden-note,.blind input,.blind .ends,.blind label{display:none}.blind .hidden-note{display:block}
+ input{border:0;padding:0;accent-color:var(--teal);background:none;cursor:pointer;margin:9px 0;height:36px}
+ .ends,.note{font-size:13px;color:var(--text)}.note{margin:12px 0 0;max-width:none}
+ .explain{margin-top:14px;font-weight:700;min-height:3.3em}
+ @media(max-width:1000px){#aggregation:not([hidden]){grid-template-columns:1fr;gap:24px}.heading{gap:12px;flex-wrap:wrap}}
+ @media(max-width:560px){.select{gap:12px}.select button,.view{font-size:13px}.view{padding:0 8px}.top strong{font-size:18px}.rounds{gap:9px}}
+</style>

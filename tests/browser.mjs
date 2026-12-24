@@ -2,7 +2,8 @@ import {chromium} from 'playwright-core';
 import assert from 'node:assert/strict';
 import {preview} from 'astro';
 import {nav,papers} from '../src/data.js';
-const server=await preview({server:{host:'127.0.0.1',port:4401}});
+const server=process.env.LIVE?null:await preview({server:{host:'127.0.0.1',port:4401}});
+const base=server?'http://127.0.0.1:'+server.port:'https://biniyamderessa.github.io';
 let browser;
 try{
 browser=await chromium.launch({channel:process.env.CI?undefined:process.env.BROWSER_CHANNEL||'msedge',headless:true});
@@ -17,7 +18,7 @@ for(const width of [1440,390,1024,820,320]){
  }
  page.on('pageerror',e=>errors.push(e.message));
  page.on('response',r=>{if(r.status()>=400) errors.push(r.url())});
- await page.goto('http://127.0.0.1:'+server.port+'/');
+ await page.goto(base+'/');
  await page.evaluate(()=>document.fonts.ready);
  if(process.env.SHOTS)await page.screenshot({path:width+'.png'});
  if(width<=820){
@@ -37,7 +38,32 @@ for(const width of [1440,390,1024,820,320]){
   if(width===1440||width===390){
    await audit();await page.click('#theme');await audit();await page.click('#theme');
   }
+  if(n==='Home'){
+   for(const name of ['zkMaP','TrustBandit','zkExp']){
+    await page.click('[data-feature="'+name+'"]');
+    assert(await page.locator('#feature-'+name).isVisible());
+    assert.equal(await page.locator('#spotlight article:visible').count(),1);
+    if(process.env.SHOTS && (width===1440||width===390))await page.locator('#spotlight').screenshot({path:'feature-'+name+width+'.png'});
+   }
+   await page.locator('#about img').scrollIntoViewIfNeeded();
+   await page.locator('#about img').evaluate(img=>img.decode());
+   if(process.env.SHOTS && width===1440)await page.locator('#about').screenshot({path:'bio.png'});
+  }
   if(n==='Home'||n==='Insights'){
+   await page.click('[aria-controls="aggregation"]');
+   await page.focus('#spread');await page.keyboard.press('End');
+   assert.match(await page.innerText('.explain'),/0 \+ 0 \+ 12/);
+   assert.equal(await page.locator('.column .amount b:visible').count(),6);
+   await page.click('.view');
+   assert(await page.locator('#spread').isDisabled());
+   assert.equal(await page.locator('.column .amount b:visible').count(),0);
+   if(width===390&&n==='Home')await audit();
+   await page.click('.view');await page.focus('#spread');await page.keyboard.press('Home');
+   assert.match(await page.innerText('.explain'),/identical/);
+   await page.keyboard.press('ArrowRight');await page.keyboard.press('ArrowRight');
+   if(process.env.SHOTS && n==='Home')await page.locator('#lab').screenshot({path:'lab-'+width+'.png'});
+   await page.click('[aria-controls="matrix"]');
+   if(width===1440&&n==='Home')await audit();
    const board=page.locator('.paperboard');
    await board.locator('.output button').first().click();
    assert.match(await board.locator('.result').innerText(),/checks out/);
@@ -64,4 +90,10 @@ for(const width of [1440,390,1024,820,320]){
  if(errors.length){console.error(errors);process.exitCode=1;}else console.log('Passed',width);await page.evaluate(()=>localStorage.removeItem('theme'));
  page.removeAllListeners('response');page.removeAllListeners('pageerror');
 }
-} finally {await browser?.close();await server.stop()}
+if(!process.exitCode){
+ await page.goto(base+'/publications/#zkExp-bib');
+ await page.waitForSelector('#zkExp-bib[open]');
+ await page.goto(base+'/insights/#matrix');
+ await page.waitForSelector('#matrix');
+}
+} finally {await browser?.close();await server?.stop()}

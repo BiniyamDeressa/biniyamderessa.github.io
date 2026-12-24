@@ -2,7 +2,7 @@
 import Frame from '../Frame.astro';
 import Icon from '../Icon.astro';
 import Formula from '../Math.astro';
-import MatrixCheck from '../MatrixCheck.astro';
+import ResearchLab from '../ResearchLab.astro';
 import {areas,papers,ideas,email,profiles,fellowship,waterloo,scholar,articles} from '../data.js';
 export function getStaticPaths(){return ['Research','Projects','Insights','CV','Contact'].map(page=>({params:{section:page.toLowerCase()},props:{page}}))}
 const {page}=Astro.props;
@@ -13,14 +13,15 @@ const titles={Research:'Research directions',Projects:'Research projects',Insigh
 <section class="intro"><div class="label">Biniyam Deressa, Ph.D.</div><h1>{titles[page]}</h1>
 {page==='Research'&&<p>How can we trust a computation when the data must remain private, participants may act maliciously and the result cannot be taken on faith?</p>}
 {page==='Projects'&&<p>Selected projects in cryptography and federated learning, with links to the papers that describe them.</p>}
-{page==='Insights'&&<p>Interactive examples and forthcoming essays on learning, privacy and verification. <a href="/rss.xml">RSS feed ↗</a></p>}
+{page==='Insights'&&<p>Try two interactive examples, then browse forthcoming essays on learning, privacy and verification. <a href="/rss.xml">RSS feed ↗</a></p>}
 {page==='CV'&&<><p>Selected academic record · <a href={'mailto:'+email}>{email}</a></p><a class="btn primary" download href="/Biniyam-Deressa-CV.pdf">Download CV (PDF) ↓</a></>}
 {page==='Contact'&&<p>For research questions, speaking invitations or potential collaborations, please contact me by email.</p>}
 </section>
 {page==='Research'&&areas.map((a,i)=><section id={'area-'+i} class="split"><div><Icon i={i}/><h2>{a.title}</h2></div><div><h3>{a.question}</h3><p>{a.body}</p><ul class="tags">{a.tags.map(t=><li>{t}</li>)}</ul>{i===2&&<p>For example, given a claimed product <Formula tex="C = AB"/>, can we verify it without computing every entry again?</p>}<a href={'/publications/#'+a.work}>Read the {a.work==='Thesis'?'dissertation':a.work+' paper'} →</a></div></section>)}
-{page==='Projects'&&papers.filter(p=>p.doi).map(p=><section class="split"><div><small>{p.year}</small><h2>{p.id}</h2></div><div><h3>{p.title.split(': ')[1]}</h3><p>{p.note}</p><div class="actions"><a href={p.url}>Paper ↗</a>{p.code&&<a href={p.code}>Code ↗</a>}{p.pdf&&<a href={p.pdf}>PDF ↗</a>}<a href={'/publications/#'+p.id}>Citation →</a></div></div></section>)}
-{page==='Insights'&&<MatrixCheck/>}
+{page==='Projects'&&papers.filter(p=>p.doi).map(p=><section class="split"><div><small>{p.year}</small><h2>{p.id}</h2></div><div><h3>{p.title.split(': ')[1]}</h3><p>{p.note}</p><div class="actions"><a href={p.url}>Paper ↗</a>{p.id==='zkMaP'&&<a href="/insights/#matrix">Check a product →</a>}{p.id==='TrustBandit'&&<a href="/insights/#aggregation">Explore private averages →</a>}{p.code&&<a href={p.code}>Code ↗</a>}{p.pdf&&<a href={p.pdf}>PDF ↗</a>}<a href={'/publications/#'+p.id}>Citation →</a></div></div></section>)}
+{page==='Insights'&&<ResearchLab/>}
 {page==='Insights'&&articles.map(a=><section class="split"><small>{a.date}</small><h2><a href={a.path}>{a.title}</a></h2></section>)}
+{page==='Insights'&&<h2 class="forthcoming-title">Forthcoming essays</h2>}
 {page==='Insights'&&ideas.map(([topic,title,desc,kind])=><section class="split"><div><small>Forthcoming</small><p>{topic} · {kind}</p></div><div><h2>{title}</h2><p>{desc}</p></div></section>)}
 {page==='CV'&&<article class="cv">
 <section class="split"><h2>Appointment</h2><div><h3>Postdoctoral Researcher</h3><p>Electrical and Computer Engineering<br/>University of Waterloo, Ontario, Canada</p></div></section>
