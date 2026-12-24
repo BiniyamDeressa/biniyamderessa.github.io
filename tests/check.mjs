@@ -31,3 +31,12 @@ assert.equal(read('/sitemap.xml').match(/<loc>/g).length,nav.length+(await impor
 assert(!read('/rss.xml').includes('Forthcoming'));
 assert(read('/Biniyam-Deressa-CV.pdf').startsWith('%PDF'));
 console.log('Metadata, CV, sitemap and RSS passed.');
+
+const adapt=papers.find(p=>p.id==='ADAPT');
+assert.equal(adapt.type,'Preprint');
+assert.match(bib(adapt),/^@misc/);
+for(const path of ['/','/projects/','/publications/']){
+ for(const dest of [adapt.url,adapt.pdf,adapt.code])assert(read(path).includes(dest),path+' missing '+dest);
+}
+assert(read('/cv/').includes(adapt.title));
+assert(read('/research/').includes('/publications/#ADAPT'));

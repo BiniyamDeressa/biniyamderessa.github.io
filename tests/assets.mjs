@@ -12,6 +12,7 @@ try{
    await page.evaluate(()=>document.fonts.ready);
    await page.pdf({path:'public/Biniyam-Deressa-CV.pdf',preferCSSPageSize:true,tagged:true});
  }
+ if(!process.argv.includes('--cv-only')){
  await page.emulateMedia({media:'screen',reducedMotion:'reduce'});
  await page.goto(base+'/');
  await page.addStyleTag({content:`
@@ -22,4 +23,5 @@ try{
  `});
  await page.evaluate(()=>document.fonts.ready);
  await page.screenshot({path:'public/share.png'});
+ }
 }finally{await browser?.close();await server.stop()}

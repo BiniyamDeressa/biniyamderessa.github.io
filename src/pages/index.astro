@@ -30,7 +30,7 @@ import portrait from '../portrait.png';
 <div class="vision"><small>Research vision</small><p>I want people to be able to check how a shared model was trained, even when they cannot see the data or assume every participant acted honestly.</p></div>
 <details><summary>Full biography</summary><p>I studied electrical and computer engineering at Addis Ababa University and computer networks at Ryerson University. Before my doctoral studies, I worked as a network engineer. In 2021, I received an <a href={fellowship}>IBET Momentum Fellowship</a> at Waterloo.</p><p>My interest in networks has stayed with me. I now study what participants in a distributed system can verify about one another’s work, from a single matrix product to a round of collaborative learning.</p></details>
 <div class="actions"><a href="/contact/">Get in touch →</a><a href="/cv/">Curriculum vitae →</a><a href="/Biniyam-Deressa-CV.pdf" download>Download CV (PDF) ↓</a></div></div></section>
-<section class="block"><div class="heading"><h2>Selected publications</h2><a href="/publications/">All publications →</a></div>
-{papers.filter(p=>p.doi).map(p=><a class="row" href={'/publications/#'+p.id}><small>{p.year}</small><div><h3>{p.title}</h3><p>{p.venue}</p></div><span>→</span></a>)}</section>
+<section class="block"><div class="heading"><h2>Selected papers</h2><a href="/publications/">All publications →</a></div>
+{papers.filter(p=>p.type!=='Dissertation').map(p=><a class="row" href={'/publications/#'+p.id}><small>{p.year}</small><div><h3>{p.title}</h3><p>{p.venue}</p></div><span>→</span></a>)}</section>
 <ResearchLab/>
 </Frame>

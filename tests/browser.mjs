@@ -60,7 +60,7 @@ for(const width of [1440,390,1024,820,320]){
    await audit();await page.click('#theme');await audit();await page.click('#theme');
   }
   if(n==='Home'){
-   for(const name of ['zkMaP','TrustBandit','zkExp']){
+   for(const name of ['zkMaP','TrustBandit','zkExp','ADAPT']){
     await page.click('[data-feature="'+name+'"]');
     assert(await page.locator('#feature-'+name).isVisible());
     assert.equal(await page.locator('#spotlight article:visible').count(),1);
@@ -98,6 +98,13 @@ for(const width of [1440,390,1024,820,320]){
    await page.evaluate(()=>window.scrollTo(0,0));
   }
   if(n==='Publications'){
+   await page.selectOption('#type','Preprint');
+   assert(await page.locator('#ADAPT').isVisible());
+   await page.fill('input','2612.34076');
+   assert.equal(await page.locator('.paper:visible').count(),1);
+   await page.click('#ADAPT summary:text("BibTeX")');
+   assert.match(await page.locator('#ADAPT pre').innerText(),/eprint = .2612\.34076/);
+   await page.click('#reset');
    await page.fill('input','zkexp');assert.equal(await page.locator('.paper:visible').count(),1);
    await page.click('.paper:visible summary:text("BibTeX")');
    await page.click('.paper:visible .copy');await page.waitForSelector('.copy:text("Copied")',{timeout:3000});
