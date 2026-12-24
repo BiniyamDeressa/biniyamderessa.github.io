@@ -26,7 +26,7 @@ const title=(page==='Home'?'':page+' · ')+'Biniyam Deressa, Ph.D.';
 <meta name="author" content="Biniyam Deressa"/>
 <meta property="og:title" content={title}/><meta property="og:description" content={description}/>
 <meta property="og:type" content={page==='Home'?'profile':'website'}/><meta property="og:url" content={new URL(Astro.url.pathname,Astro.site)}/>
-<meta property="og:image" content={new URL('/share.png',Astro.site)}/><meta property="og:image:alt" content="Biniyam Deressa, University of Waterloo, with a mathematical trefoil"/>
+<meta property="og:image" content={new URL('/share.png',Astro.site)}/><meta property="og:image:alt" content="Biniyam Deressa, University of Waterloo, with three intersecting orbits"/>
 <meta name="twitter:card" content="summary_large_image"/>
 <link rel="alternate" type="application/rss+xml" title="Biniyam Deressa · Insights" href="/rss.xml"/>
 {page==='Home'&&<script type="application/ld+json" is:inline set:html={JSON.stringify(person)}/>}

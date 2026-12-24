@@ -20,6 +20,27 @@ for(const width of [1440,390,1024,820,320]){
  page.on('response',r=>{if(r.status()>=400) errors.push(r.url())});
  await page.goto(base+'/');
  await page.evaluate(()=>document.fonts.ready);
+ const art=page.locator('.orbits svg');
+ assert.equal(await art.locator('ellipse').count(),30);
+ if(width===1440||width===390){
+  const positions=()=>art.evaluate(svg=>[...svg.querySelectorAll('.marker')].map(el=>{
+    const p=new DOMPoint().matrixTransform(el.getScreenCTM()).matrixTransform(svg.getScreenCTM().inverse());
+    return [Math.round(p.x),Math.round(p.y)];
+  }));
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await art.evaluate(svg=>svg.getAnimations({subtree:true}).forEach(a=>{a.pause();a.currentTime=1000}));
+  const moving=await positions();
+  if(process.env.SHOTS)await art.screenshot({path:'orbits-motion-'+width+'.png'});
+  await art.evaluate(svg=>svg.getAnimations({subtree:true}).forEach(a=>a.finish()));
+  const settled=await positions();
+  [[260,49],[434,351],[86,351]].forEach(([x,y],i)=>{
+    assert(Math.abs(settled[i][0]-x)<=1 && Math.abs(settled[i][1]-y)<=1,JSON.stringify(settled));
+  });
+  assert.notDeepEqual(moving,settled);
+  await page.emulateMedia({reducedMotion:'reduce'});
+  assert.equal(await art.evaluate(svg=>svg.getAnimations({subtree:true}).length),0);
+  assert.deepEqual(await positions(),settled);
+ }
  if(process.env.SHOTS)await page.screenshot({path:width+'.png'});
  if(width<=820){
    await page.focus('#menu');await page.keyboard.press('Enter');

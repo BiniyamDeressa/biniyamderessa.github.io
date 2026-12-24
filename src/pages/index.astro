@@ -1,6 +1,6 @@
 ---
 import Frame from '../Frame.astro';
-import Knot from '../Knot.astro';
+import Orbits from '../Orbits.astro';
 import Icon from '../Icon.astro';
 import {areas,papers,profiles,fellowship} from '../data.js';
 import ResearchLab from '../ResearchLab.astro';
@@ -18,7 +18,7 @@ import portrait from '../portrait.png';
 <div class="expertise">Trustworthy AI&nbsp;· Applied Cryptography&nbsp;· Post-Quantum Security</div>
 <div class="actions"><a class="btn primary" href="/research/">Explore research <span>→</span></a><a class="btn" href="/publications/">Publications</a></div>
 <div class="profiles"><a href="#about">About me ↓</a><a href="#lab">Try a demo ↓</a>{Object.entries(profiles).map(([n,url])=><a href={url}>{n} ↗</a>)}<a href="/cv/">CV →</a></div>
-</div><Knot/>
+</div><Orbits/>
 </section>
 <Spotlight/>
 <section class="block"><div class="heading"><h2>Research directions</h2><a href="/research/">All research →</a></div>

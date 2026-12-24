@@ -6,11 +6,13 @@ try{
  browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||'msedge'});
  const page=await browser.newPage({viewport:{width:1200,height:630},colorScheme:'light'});
  const base='http://127.0.0.1:'+server.port;
- await page.goto(base+'/cv/');
- await page.emulateMedia({media:'print'});
- await page.evaluate(()=>document.fonts.ready);
- await page.pdf({path:'public/Biniyam-Deressa-CV.pdf',preferCSSPageSize:true,tagged:true});
- await page.emulateMedia({media:'screen'});
+ if(!process.argv.includes('--share-only')){
+   await page.goto(base+'/cv/');
+   await page.emulateMedia({media:'print'});
+   await page.evaluate(()=>document.fonts.ready);
+   await page.pdf({path:'public/Biniyam-Deressa-CV.pdf',preferCSSPageSize:true,tagged:true});
+ }
+ await page.emulateMedia({media:'screen',reducedMotion:'reduce'});
  await page.goto(base+'/');
  await page.addStyleTag({content:`
  header, footer,.block,.profiles,.actions,.hero p{display:none}

@@ -1,0 +1,54 @@
+---
+const strands = Array.from({length:10}, (_,i) => i/9);
+// Sample the middle ellipse so each marker settles at its upper vertex.
+const arc = Array.from({length:33}, (_,i) => {
+  const t = (i-32) * Math.PI / 128;
+  return (i ? 'L' : 'M') + (74.5*Math.sin(t)).toFixed(2) + ' ' + (-201*Math.cos(t)).toFixed(2);
+}).join(' ');
+---
+<div class="art orbits" aria-hidden="true">
+  <svg viewBox="0 0 520 500" fill="none">
+    <defs>
+      <pattern id="orbit-dots" width="16" height="16" patternUnits="userSpaceOnUse">
+        <circle cx="8" cy="8" r=".95" fill="currentColor" opacity=".23"/>
+      </pattern>
+    </defs>
+    <circle cx="260" cy="250" r="225" fill="url(#orbit-dots)"/>
+    <g stroke="currentColor" opacity=".32">
+      <circle cx="260" cy="250" r="223" stroke-dasharray="3 6"/>
+      <path d="M12 250H508M260 10V490" stroke-dasharray="2 5"/>
+      <path d="M32 250h10m-5-5v10m441-5h10m-5-5v10M255 27h10m-5-5v10m-5 441h10m-5-5v10"/>
+    </g>
+    <g transform="translate(260 250)">
+      {[0,120,240].map(angle=>
+        <g transform={'rotate('+angle+')'} stroke={angle===120?'var(--ink)':'currentColor'}>
+          {strands.map(p=><ellipse rx={52+45*p} ry={218-34*p} transform={'rotate('+(p*13-6.5)+')'}
+            opacity={.45+.55*p} stroke-width={p===0||p===1?2.4:1.15}/>)}
+        </g>
+      )}
+      {[0,120,240].map(angle=>
+        <g transform={'rotate('+angle+')'}>
+          <g class="marker" style={'--delay:'+(angle/120*.25)+'s;--arc:path("'+arc+'")'}>
+            <circle r="12" fill="var(--gold)" opacity=".19"/>
+            <circle r="6" fill="var(--gold)" stroke="var(--bg)" stroke-width="2"/>
+          </g>
+        </g>
+      )}
+      <circle r="36" stroke="var(--gold)" stroke-dasharray="2 5"/>
+      <circle class="halo" r="18" fill="var(--gold)" opacity=".19"/>
+      <circle r="12" fill="var(--gold)" stroke="var(--bg)" stroke-width="2"/>
+    </g>
+  </svg>
+</div>
+<style>
+  .marker{transform:translateY(-201px)}
+  @media screen and (prefers-reduced-motion:no-preference){
+    @supports (offset-path:path("M0 0 L1 1")){
+      .marker{transform:none;offset-path:var(--arc);offset-distance:100%;offset-rotate:0deg;
+        animation:arrive 4.1s cubic-bezier(.32,.05,.2,1) var(--delay) both}
+      .halo{transform-origin:0 0;animation:pulse 2.6s 1.9s ease-in-out}
+    }
+  }
+  @keyframes arrive{from{offset-distance:0%}to{offset-distance:100%}}
+  @keyframes pulse{50%{transform:scale(1.5);opacity:.34}}
+</style>

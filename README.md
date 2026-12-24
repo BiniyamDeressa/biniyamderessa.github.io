@@ -4,7 +4,7 @@
 
 Research in trustworthy AI, applied and post-quantum cryptography, and verifiable computing at the University of Waterloo.
 
-The site uses Astro with local fonts, a mathematical trefoil drawn in SVG, KaTeX and a searchable bibliography. The interactive example illustrates checking a matrix product with visible inputs. It does not implement a zero-knowledge protocol.
+The site uses Astro with local fonts, three intersecting orbits drawn in SVG, KaTeX and a searchable bibliography. The interactive examples illustrate private averages and checking a matrix product with visible inputs. They do not implement cryptographic protocols.
 
 ## Deployment
 
